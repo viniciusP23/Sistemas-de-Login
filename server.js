@@ -404,9 +404,21 @@ function autenticarToken(req, res, next) {
 
 app.get("/perfil", autenticarToken, limiteConsultas, async (req, res) => {
     const id = req.user.id
+
+    const usuario = await User.findById(id).select("-senha");
+
+    if(!usuario) {
+        return res.status(404).json({
+            Error: "Usuário não encontrado."
+        });
+    }
+
     res.status(200).json({
         message: "Acesso autorizado!",
-        id
+        id: usuario._id,
+        nome: usuario.nome,
+        email: usuario.email,
+        idade: usuario.idade
     });
 });
 

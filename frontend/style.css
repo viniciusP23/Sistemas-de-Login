@@ -38,7 +38,7 @@ button {
     padding: 12px;
     border: none;
     border-radius: 8px;
-    background-color: #4f46e5;
+    background-color: #29ABDC;
     color: #fff;
     cursor: pointer;
     transition: 0.5s;
@@ -48,7 +48,7 @@ button {
 
 button:hover {
     background-color: #fff;
-    color: #4f46e5;
+    color: #29ABDC;
 }
 
 h1 {
@@ -69,7 +69,7 @@ label {
 }
 
 input:focus {
-    box-shadow: 0 0 0 2px #4f46e5;
+    box-shadow: 0 0 0 2px #29ABDC;
 }
 
 .link-conta {
@@ -80,6 +80,10 @@ input:focus {
 
 #secaoCadastro {
     display: none;
+}
+
+#dadosPerfil {
+    white-space: pre-line
 }
 
 @media (max-width: 480px) {

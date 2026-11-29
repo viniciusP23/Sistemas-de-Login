@@ -13,12 +13,20 @@ const formCadastro = document.getElementById("formCadastro");
 const nomeCadastro = document.getElementById("cadastro-nome");
 const emailCadastro = document.getElementById("cadastro-email");
 const senhaCadastro = document.getElementById("cadastro-senha");
+const cadastroMensagem = document.getElementById("cadastro-mensagem");
 
 // Links para voltar do Cadastro/Login
 const secaoLogin = document.getElementById("secaoLogin");
 const secaoCadastro = document.getElementById("secaoCadastro");
 const voltarLogin = document.getElementById("voltarLogin");
 const voltarCadastro = document.getElementById("voltarCadastro");
+
+// Formulário de alterações do usuário
+const formEdicao = document.getElementById("formEdicao");
+const edicaoNome = document.getElementById("edicaoNome");
+const edicaoEmail = document.getElementById("edicaoEmail");
+const edicaoIdade = document.getElementById("edicaoIdade");
+const edicaoMensagem = document.getElementById("edicaoMensagem");
 
 secaoPerfil.style.display = "none";
 
@@ -82,8 +90,16 @@ formLogin.addEventListener("submit", (event) => {
                 })
                 .then((dados) => {
                     console.log("Dados do perfil:", dados);
-                    dadosPerfil.textContent = `Seu ID: ${dados.id}`
+                    dadosPerfil.textContent = `
+                    ID: ${dados.id} 
+                    Nome: ${dados.nome} 
+                    E-mail: ${dados.email} 
+                    Idade: ${dados.idade}
+                    `;
                     secaoPerfil.style.display = "block";
+
+                    secaoLogin.style.display = "none";
+                    secaoCadastro.style.display = "none";
                 })
                 .catch((error) => {
                     console.log(error);
@@ -100,6 +116,7 @@ btnSair.addEventListener("click", () => {
     secaoPerfil.style.display = "none";
     dadosPerfil.textContent = ""
     formLogin.reset();
+    secaoLogin.style.display = "block";
 });
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -124,14 +141,64 @@ document.addEventListener("DOMContentLoaded", () => {
             .then((dados) => {
 
                 if (dados && dados.id) {
-                    dadosPerfil.textContent = `Seu ID: ${dados.id}`;
+                    dadosPerfil.textContent = `
+                    ID: ${dados.id} 
+                    Nome: ${dados.nome} 
+                    E-mail: ${dados.email} 
+                    Idade: ${dados.idade}
+                    `;
                     secaoPerfil.style.display = "block";
+
+                    secaoLogin.style.display = "none";
+                    secaoCadastro.style.display = "none";
                 }
             })
             .catch((error) => {
-                console.log(error)
+                console.log(error);
             })
     }
 });
 
 
+formCadastro.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const cadastroNome = nomeCadastro.value
+    const cadastroEmail = emailCadastro.value
+    const cadastroSenha = senhaCadastro.value
+
+    const dadosCadastro = {
+        nome: cadastroNome,
+        email: cadastroEmail,
+        senha: cadastroSenha
+    }
+
+    fetch("http://localhost:3000/usuarios", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(dadosCadastro)
+    })
+        .then((resposta) => {
+            return resposta.json().then((dados) => {
+                return {
+                    ok: resposta.ok,
+                    dados: dados
+                }
+            })
+        })
+        .then((resultado) => {
+
+            if (!resultado.ok) {
+                console.log("Error ao cadastrar usuário.");
+                cadastroMensagem.textContent = resultado.dados.Error
+                return
+            }
+            cadastroMensagem.textContent = "Usuário cadastrado com sucesso!";
+            formCadastro.reset();
+
+            secaoLogin.style.display = "block";
+            secaoCadastro.style.display = "none";
+        })
+});
