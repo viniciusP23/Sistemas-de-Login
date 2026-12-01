@@ -78,7 +78,8 @@ input:focus {
     padding: 5px;
 }
 
-#secaoCadastro {
+#secaoCadastro,
+#secaoEdicao {
     display: none;
 }
 

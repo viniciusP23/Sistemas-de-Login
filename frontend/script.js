@@ -28,6 +28,12 @@ const edicaoEmail = document.getElementById("edicaoEmail");
 const edicaoIdade = document.getElementById("edicaoIdade");
 const edicaoMensagem = document.getElementById("edicaoMensagem");
 
+const btnEditar = document.getElementById("btnEditar");
+const secaoEdicao = document.getElementById("secaoEdicao");
+
+let usuarioId = null;
+
+secaoPerfil.style.display = "none";
 secaoPerfil.style.display = "none";
 
 voltarLogin.addEventListener("click", () => {
@@ -38,6 +44,14 @@ voltarLogin.addEventListener("click", () => {
 voltarCadastro.addEventListener("click", () => {
     secaoLogin.style.display = "none"
     secaoCadastro.style.display = "block"
+});
+
+// Botão de editar 
+btnEditar.addEventListener("click", (event) => {
+    event.preventDefault();
+
+    secaoPerfil.style.display = "none";
+    secaoEdicao.style.display = "block";
 });
 
 // Formulário Login
@@ -90,6 +104,13 @@ formLogin.addEventListener("submit", (event) => {
                 })
                 .then((dados) => {
                     console.log("Dados do perfil:", dados);
+
+                    usuarioId = dados.id;
+
+                    edicaoNome.value = dados.nome;
+                    edicaoEmail.value = dados.email;
+                    edicaoIdade.value = dados.idade;
+
                     dadosPerfil.textContent = `
                     ID: ${dados.id} 
                     Nome: ${dados.nome} 
@@ -141,6 +162,13 @@ document.addEventListener("DOMContentLoaded", () => {
             .then((dados) => {
 
                 if (dados && dados.id) {
+
+                    usuarioId = dados.id;
+
+                    edicaoNome.value = dados.nome;
+                    edicaoEmail.value = dados.email;
+                    edicaoIdade.value = dados.idade;
+
                     dadosPerfil.textContent = `
                     ID: ${dados.id} 
                     Nome: ${dados.nome} 
@@ -201,4 +229,55 @@ formCadastro.addEventListener("submit", (event) => {
             secaoLogin.style.display = "block";
             secaoCadastro.style.display = "none";
         })
+});
+
+formEdicao.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const nomeAtualizado = edicaoNome.value;
+    const emailAtualizado = edicaoEmail.value;
+    const idadeAtualizado = edicaoIdade.value;
+
+    const dadosAtualizados = {
+        nome: nomeAtualizado,
+        email: emailAtualizado,
+        idade: Number(idadeAtualizado)
+    };
+
+    const token = localStorage.getItem("token");
+
+    fetch(`http://localhost:3000/usuarios/${usuarioId}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(dadosAtualizados)
+    })
+    .then((resposta) => {
+        return resposta.json().then((dados) => {
+            return {
+                ok: resposta.ok,
+                dados: dados
+            }
+        })
+    })
+    .then((resultado) => {
+        if(!resultado.ok) {
+            edicaoMensagem.textContent = resultado.dados.Error
+            return
+        }
+
+        edicaoMensagem.textContent = "Usuário atualizado com sucesso!";
+
+        dadosPerfil.textContent = `
+        ID: ${resultado.dados._id} 
+        Nome:${resultado.dados.nome} 
+        E-mail:${resultado.dados.email} 
+        Idade:${resultado.dados.idade}
+        `;
+
+        secaoEdicao.style.display = "none";
+        secaoPerfil.style.display = "block";
+    }) 
 });
