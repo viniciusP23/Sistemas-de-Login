@@ -31,27 +31,45 @@ const edicaoMensagem = document.getElementById("edicaoMensagem");
 const btnEditar = document.getElementById("btnEditar");
 const secaoEdicao = document.getElementById("secaoEdicao");
 
-let usuarioId = null;
 
-secaoPerfil.style.display = "none";
+const btnCancelar = document.getElementById("btnCancelar");
+
+let usuarioId = null;
+let dadosOriginais = {};
+
 secaoPerfil.style.display = "none";
 
 voltarLogin.addEventListener("click", () => {
-    secaoLogin.style.display = "block"
-    secaoCadastro.style.display = "none"
+    secaoLogin.style.display = "block";
+    secaoCadastro.style.display = "none";
 });
 
 voltarCadastro.addEventListener("click", () => {
-    secaoLogin.style.display = "none"
-    secaoCadastro.style.display = "block"
+    secaoLogin.style.display = "none";
+    secaoCadastro.style.display = "block";
 });
 
 // Botão de editar 
 btnEditar.addEventListener("click", (event) => {
     event.preventDefault();
 
+    edicaoMensagem.textContent = "";
+
     secaoPerfil.style.display = "none";
     secaoEdicao.style.display = "block";
+});
+
+// Botão cancelar aterações 
+btnCancelar.addEventListener("click", () => {
+
+    edicaoNome.value = dadosOriginais.nome;
+    edicaoEmail.value = dadosOriginais.email;
+    edicaoIdade.value = dadosOriginais.idade
+
+    secaoEdicao.style.display = "none";
+    secaoPerfil.style.display = "block";
+    
+    edicaoMensagem.textContent = "";
 });
 
 // Formulário Login
@@ -106,6 +124,7 @@ formLogin.addEventListener("submit", (event) => {
                     console.log("Dados do perfil:", dados);
 
                     usuarioId = dados.id;
+                    dadosOriginais = {nome: dados.nome, email: dados.email, idade: dados.idade};
 
                     edicaoNome.value = dados.nome;
                     edicaoEmail.value = dados.email;
@@ -133,11 +152,21 @@ formLogin.addEventListener("submit", (event) => {
 });
 
 btnSair.addEventListener("click", () => {
+
+    let confirmarSaida = confirm("Deseja realmente sair da sua conta?");
+
+    if(!confirmarSaida) {
+        return;
+    }
+
     localStorage.removeItem("token");
     secaoPerfil.style.display = "none";
     dadosPerfil.textContent = ""
     formLogin.reset();
     secaoLogin.style.display = "block";
+    usuarioId = null;
+    dadosOriginais = {};
+    secaoEdicao.style.display = "none";
 });
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -164,6 +193,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (dados && dados.id) {
 
                     usuarioId = dados.id;
+                    dadosOriginais = {nome: dados.nome, email: dados.email, idade: dados.idade};
 
                     edicaoNome.value = dados.nome;
                     edicaoEmail.value = dados.email;
@@ -270,6 +300,8 @@ formEdicao.addEventListener("submit", (event) => {
 
         edicaoMensagem.textContent = "Usuário atualizado com sucesso!";
 
+        dadosOriginais = {nome: resultado.dados.nome, email: resultado.dados.email, idade: resultado.dados.idade};
+
         dadosPerfil.textContent = `
         ID: ${resultado.dados._id} 
         Nome:${resultado.dados.nome} 
@@ -280,4 +312,8 @@ formEdicao.addEventListener("submit", (event) => {
         secaoEdicao.style.display = "none";
         secaoPerfil.style.display = "block";
     }) 
+    .catch((error) => {
+        console.log(error);
+        edicaoMensagem.textContent = "Não foi possível conectar ao servidor. Tente novamente.";
+    })
 });
