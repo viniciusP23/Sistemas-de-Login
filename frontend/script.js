@@ -33,6 +33,7 @@ const secaoEdicao = document.getElementById("secaoEdicao");
 
 
 const btnCancelar = document.getElementById("btnCancelar");
+const btnDeletar = document.getElementById("btnDeletar");
 
 let usuarioId = null;
 let dadosOriginais = {};
@@ -64,12 +65,51 @@ btnCancelar.addEventListener("click", () => {
 
     edicaoNome.value = dadosOriginais.nome;
     edicaoEmail.value = dadosOriginais.email;
-    edicaoIdade.value = dadosOriginais.idade
+    edicaoIdade.value = dadosOriginais.idade;
 
     secaoEdicao.style.display = "none";
     secaoPerfil.style.display = "block";
-    
+
     edicaoMensagem.textContent = "";
+});
+
+// Deletar conta do Usuário
+btnDeletar.addEventListener("click", () => {
+    let excluirConta = confirm("Tem certeza de que deseja excluir sua conta? Essa ação não poderá ser desfeita.");
+
+    if (!excluirConta) {
+        return;
+    }
+
+    const token = localStorage.getItem("token");
+
+    fetch(`http://localhost:3000/usuarios/${usuarioId}`, {
+        method: "DELETE",
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    })
+    .then((resposta) => {
+        if(!resposta.ok) {
+            throw new Error("Erro ao deletar Usuário.");
+        }
+
+        return resposta.json();
+    })
+    .then(() => {
+        localStorage.removeItem("token");
+        secaoPerfil.style.display = "none";
+        usuarioId = null;
+        dadosOriginais = {};
+        secaoEdicao.style.display = "none";
+        secaoLogin.style.display = "block";
+        dadosPerfil.textContent = "";
+    })
+    .catch((error) => {
+        console.log(error);
+        dadosPerfil.textContent = "Não foi possível excluir a conta. Tente novamente."
+    })
+
 });
 
 // Formulário Login
@@ -124,7 +164,7 @@ formLogin.addEventListener("submit", (event) => {
                     console.log("Dados do perfil:", dados);
 
                     usuarioId = dados.id;
-                    dadosOriginais = {nome: dados.nome, email: dados.email, idade: dados.idade};
+                    dadosOriginais = { nome: dados.nome, email: dados.email, idade: dados.idade };
 
                     edicaoNome.value = dados.nome;
                     edicaoEmail.value = dados.email;
@@ -155,7 +195,7 @@ btnSair.addEventListener("click", () => {
 
     let confirmarSaida = confirm("Deseja realmente sair da sua conta?");
 
-    if(!confirmarSaida) {
+    if (!confirmarSaida) {
         return;
     }
 
@@ -193,7 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (dados && dados.id) {
 
                     usuarioId = dados.id;
-                    dadosOriginais = {nome: dados.nome, email: dados.email, idade: dados.idade};
+                    dadosOriginais = { nome: dados.nome, email: dados.email, idade: dados.idade };
 
                     edicaoNome.value = dados.nome;
                     edicaoEmail.value = dados.email;
@@ -284,36 +324,36 @@ formEdicao.addEventListener("submit", (event) => {
         },
         body: JSON.stringify(dadosAtualizados)
     })
-    .then((resposta) => {
-        return resposta.json().then((dados) => {
-            return {
-                ok: resposta.ok,
-                dados: dados
-            }
+        .then((resposta) => {
+            return resposta.json().then((dados) => {
+                return {
+                    ok: resposta.ok,
+                    dados: dados
+                }
+            })
         })
-    })
-    .then((resultado) => {
-        if(!resultado.ok) {
-            edicaoMensagem.textContent = resultado.dados.Error
-            return
-        }
+        .then((resultado) => {
+            if (!resultado.ok) {
+                edicaoMensagem.textContent = resultado.dados.Error
+                return
+            }
 
-        edicaoMensagem.textContent = "Usuário atualizado com sucesso!";
+            edicaoMensagem.textContent = "Usuário atualizado com sucesso!";
 
-        dadosOriginais = {nome: resultado.dados.nome, email: resultado.dados.email, idade: resultado.dados.idade};
+            dadosOriginais = { nome: resultado.dados.nome, email: resultado.dados.email, idade: resultado.dados.idade };
 
-        dadosPerfil.textContent = `
+            dadosPerfil.textContent = `
         ID: ${resultado.dados._id} 
         Nome:${resultado.dados.nome} 
         E-mail:${resultado.dados.email} 
         Idade:${resultado.dados.idade}
         `;
 
-        secaoEdicao.style.display = "none";
-        secaoPerfil.style.display = "block";
-    }) 
-    .catch((error) => {
-        console.log(error);
-        edicaoMensagem.textContent = "Não foi possível conectar ao servidor. Tente novamente.";
-    })
+            secaoEdicao.style.display = "none";
+            secaoPerfil.style.display = "block";
+        })
+        .catch((error) => {
+            console.log(error);
+            edicaoMensagem.textContent = "Não foi possível conectar ao servidor. Tente novamente.";
+        })
 });
