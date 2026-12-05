@@ -46,6 +46,7 @@ voltarLogin.addEventListener("click", () => {
 });
 
 voltarCadastro.addEventListener("click", () => {
+    cadastroMensagem.textContent = "";
     secaoLogin.style.display = "none";
     secaoCadastro.style.display = "block";
 });
@@ -133,23 +134,21 @@ formLogin.addEventListener("submit", (event) => {
             return resposta.json().then((dados) => {
                 return {
                     ok: resposta.ok,
-                    dados: dados
+                    dados: dados,
                 }
             });
         })
         .then((resultado) => {
             if (!resultado.ok) {
                 console.log("Erro no login!");
-                mensagem.textContent = resultado.dados.Error
-                return
+                mensagem.textContent = resultado.dados.Error;
+                return;
             }
 
             console.log("Login realizado com sucesso!");
-            console.log(resultado.dados);
             localStorage.setItem("token", resultado.dados.token);
 
             const token = localStorage.getItem("token");
-            console.log(token);
 
             fetch("http://localhost:3000/perfil", {
                 method: "GET",
@@ -158,11 +157,17 @@ formLogin.addEventListener("submit", (event) => {
                 }
             })
                 .then((resposta) => {
+                    if(!resposta.ok) {
+
+                        if(resposta.status === 401 || resposta.status === 403) {
+                            localStorage.removeItem("token");
+                        }
+                        throw new Error("Erro ao acessar o perfil.");
+                    }
+
                     return resposta.json();
                 })
                 .then((dados) => {
-                    console.log("Dados do perfil:", dados);
-
                     usuarioId = dados.id;
                     dadosOriginais = { nome: dados.nome, email: dados.email, idade: dados.idade };
 
@@ -183,6 +188,7 @@ formLogin.addEventListener("submit", (event) => {
                 })
                 .catch((error) => {
                     console.log(error);
+                    mensagem.textContent = "Não foi possível carregar seu perfil. Tente novamente.";
                 })
         })
         .catch((error) => {
@@ -222,7 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (!resposta.ok) {
                     localStorage.removeItem("token");
-                    return
+                    throw new Error("Erro ao acessar perfil.");
                 }
 
                 return resposta.json();
@@ -253,17 +259,18 @@ document.addEventListener("DOMContentLoaded", () => {
             })
             .catch((error) => {
                 console.log(error);
+                dadosPerfil.textContent = "Não foi possível carregar seu perfil. Tente novamente.";
             })
     }
 });
 
-
 formCadastro.addEventListener("submit", (event) => {
     event.preventDefault();
+    cadastroMensagem.textContent = "";
 
-    const cadastroNome = nomeCadastro.value
-    const cadastroEmail = emailCadastro.value
-    const cadastroSenha = senhaCadastro.value
+    const cadastroNome = nomeCadastro.value;
+    const cadastroEmail = emailCadastro.value;
+    const cadastroSenha = senhaCadastro.value;
 
     const dadosCadastro = {
         nome: cadastroNome,
@@ -289,9 +296,8 @@ formCadastro.addEventListener("submit", (event) => {
         .then((resultado) => {
 
             if (!resultado.ok) {
-                console.log("Error ao cadastrar usuário.");
-                cadastroMensagem.textContent = resultado.dados.Error
-                return
+                cadastroMensagem.textContent = resultado.dados.Error;
+                return;
             }
             cadastroMensagem.textContent = "Usuário cadastrado com sucesso!";
             formCadastro.reset();
@@ -299,10 +305,15 @@ formCadastro.addEventListener("submit", (event) => {
             secaoLogin.style.display = "block";
             secaoCadastro.style.display = "none";
         })
+        .catch((error) => {
+            console.log(error);
+            cadastroMensagem.textContent = "Não foi possível conectar ao servidor. Tente novamente.";
+        })
 });
 
 formEdicao.addEventListener("submit", (event) => {
     event.preventDefault();
+    edicaoMensagem.textContent = "";
 
     const nomeAtualizado = edicaoNome.value;
     const emailAtualizado = edicaoEmail.value;
@@ -328,26 +339,30 @@ formEdicao.addEventListener("submit", (event) => {
             return resposta.json().then((dados) => {
                 return {
                     ok: resposta.ok,
-                    dados: dados
+                    dados: dados,
+                    status: resposta.status
                 }
             })
         })
         .then((resultado) => {
             if (!resultado.ok) {
-                edicaoMensagem.textContent = resultado.dados.Error
-                return
-            }
 
-            edicaoMensagem.textContent = "Usuário atualizado com sucesso!";
+                if(resultado.status === 401) {
+                    localStorage.removeItem("token");
+                }
+                edicaoMensagem.textContent = resultado.dados.Error;
+                return;
+            }
 
             dadosOriginais = { nome: resultado.dados.nome, email: resultado.dados.email, idade: resultado.dados.idade };
 
             dadosPerfil.textContent = `
-        ID: ${resultado.dados._id} 
-        Nome:${resultado.dados.nome} 
-        E-mail:${resultado.dados.email} 
-        Idade:${resultado.dados.idade}
-        `;
+            Usuário atualizado com sucesso!
+            ID: ${resultado.dados._id} 
+            Nome:${resultado.dados.nome} 
+            E-mail:${resultado.dados.email} 
+            Idade:${resultado.dados.idade}
+            `;
 
             secaoEdicao.style.display = "none";
             secaoPerfil.style.display = "block";
