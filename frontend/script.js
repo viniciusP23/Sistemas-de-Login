@@ -41,12 +41,14 @@ let dadosOriginais = {};
 secaoPerfil.style.display = "none";
 
 voltarLogin.addEventListener("click", () => {
+    cadastroMensagem.textContent = ""
     secaoLogin.style.display = "block";
     secaoCadastro.style.display = "none";
 });
 
 voltarCadastro.addEventListener("click", () => {
     cadastroMensagem.textContent = "";
+    mensagem.textContent = "";
     secaoLogin.style.display = "none";
     secaoCadastro.style.display = "block";
 });
@@ -56,7 +58,6 @@ btnEditar.addEventListener("click", (event) => {
     event.preventDefault();
 
     edicaoMensagem.textContent = "";
-
     secaoPerfil.style.display = "none";
     secaoEdicao.style.display = "block";
 });
@@ -67,10 +68,8 @@ btnCancelar.addEventListener("click", () => {
     edicaoNome.value = dadosOriginais.nome;
     edicaoEmail.value = dadosOriginais.email;
     edicaoIdade.value = dadosOriginais.idade;
-
     secaoEdicao.style.display = "none";
     secaoPerfil.style.display = "block";
-
     edicaoMensagem.textContent = "";
 });
 
@@ -90,28 +89,73 @@ btnDeletar.addEventListener("click", () => {
             Authorization: `Bearer ${token}`
         }
     })
-    .then((resposta) => {
-        if(!resposta.ok) {
-            throw new Error("Erro ao deletar Usuário.");
-        }
+        .then((resposta) => {
+            return resposta.json().then((dados) => {
+                return {
+                    ok: resposta.ok,
+                    dados: dados,
+                    status: resposta.status
+                }
+            })
 
-        return resposta.json();
-    })
-    .then(() => {
-        localStorage.removeItem("token");
-        secaoPerfil.style.display = "none";
-        usuarioId = null;
-        dadosOriginais = {};
-        secaoEdicao.style.display = "none";
-        secaoLogin.style.display = "block";
-        dadosPerfil.textContent = "";
-    })
-    .catch((error) => {
-        console.log(error);
-        dadosPerfil.textContent = "Não foi possível excluir a conta. Tente novamente."
-    })
+        })
+        .then((resultado) => {
 
+            if (!resultado.ok) {
+                if (resultado.status === 401) {
+                    limparSessao();
+                    dadosPerfil.textContent = "";
+                }
+
+                throw new Error(resultado.status);
+            }
+
+            limparSessao();
+        })
+        .catch((error) => {
+            console.log(error);
+
+            if (error.message === "401") {
+                mensagem.textContent = "Sua sessão expirou. Faça login novamente.";
+
+            } else if (error.message === "403") {
+                dadosPerfil.textContent = "Você não tem permissão para excluir esta conta.";
+            } else if (error.message === "404") {
+                dadosPerfil.textContent = "Usuário não encontrado. Talvez já tenha sido excluído.";
+            } else {
+                dadosPerfil.textContent = "Não foi possível excluir sua conta. Tente novamente.";
+            }
+        })
 });
+
+function carregarPerfil(dados) {
+    usuarioId = dados.id;
+    dadosOriginais = { nome: dados.nome, email: dados.email, idade: dados.idade };
+
+    edicaoNome.value = dados.nome;
+    edicaoEmail.value = dados.email;
+    edicaoIdade.value = dados.idade;
+
+    dadosPerfil.textContent = `
+        ID: ${dados.id} 
+        Nome: ${dados.nome} 
+        E-mail: ${dados.email} 
+        Idade: ${dados.idade}
+    `;
+    secaoPerfil.style.display = "block";
+
+    secaoLogin.style.display = "none";
+    secaoCadastro.style.display = "none";
+};
+
+function limparSessao() {
+    localStorage.removeItem("token");
+    secaoPerfil.style.display = "none";
+    usuarioId = null;
+    dadosOriginais = {};
+    secaoEdicao.style.display = "none";
+    secaoLogin.style.display = "block";
+};
 
 // Formulário Login
 formLogin.addEventListener("submit", (event) => {
@@ -157,9 +201,9 @@ formLogin.addEventListener("submit", (event) => {
                 }
             })
                 .then((resposta) => {
-                    if(!resposta.ok) {
+                    if (!resposta.ok) {
 
-                        if(resposta.status === 401 || resposta.status === 403) {
+                        if (resposta.status === 401) {
                             localStorage.removeItem("token");
                         }
                         throw new Error("Erro ao acessar o perfil.");
@@ -167,25 +211,7 @@ formLogin.addEventListener("submit", (event) => {
 
                     return resposta.json();
                 })
-                .then((dados) => {
-                    usuarioId = dados.id;
-                    dadosOriginais = { nome: dados.nome, email: dados.email, idade: dados.idade };
-
-                    edicaoNome.value = dados.nome;
-                    edicaoEmail.value = dados.email;
-                    edicaoIdade.value = dados.idade;
-
-                    dadosPerfil.textContent = `
-                    ID: ${dados.id} 
-                    Nome: ${dados.nome} 
-                    E-mail: ${dados.email} 
-                    Idade: ${dados.idade}
-                    `;
-                    secaoPerfil.style.display = "block";
-
-                    secaoLogin.style.display = "none";
-                    secaoCadastro.style.display = "none";
-                })
+                .then(carregarPerfil)
                 .catch((error) => {
                     console.log(error);
                     mensagem.textContent = "Não foi possível carregar seu perfil. Tente novamente.";
@@ -205,14 +231,10 @@ btnSair.addEventListener("click", () => {
         return;
     }
 
-    localStorage.removeItem("token");
-    secaoPerfil.style.display = "none";
-    dadosPerfil.textContent = ""
-    formLogin.reset();
-    secaoLogin.style.display = "block";
-    usuarioId = null;
-    dadosOriginais = {};
-    secaoEdicao.style.display = "none";
+    dadosPerfil.textContent = "";
+    mensagem.textContent = "";
+    edicaoMensagem.textContent = "";
+    limparSessao();
 });
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -227,7 +249,13 @@ document.addEventListener("DOMContentLoaded", () => {
             .then((resposta) => {
 
                 if (!resposta.ok) {
-                    localStorage.removeItem("token");
+
+                    if (resposta.status === 401) {
+                        limparSessao();
+                        mensagem.textContent = "Sua sessão expirou. Faça login novamente.";
+                        throw new Error("Sessão expirada");
+                    }
+
                     throw new Error("Erro ao acessar perfil.");
                 }
 
@@ -238,27 +266,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (dados && dados.id) {
 
-                    usuarioId = dados.id;
-                    dadosOriginais = { nome: dados.nome, email: dados.email, idade: dados.idade };
-
-                    edicaoNome.value = dados.nome;
-                    edicaoEmail.value = dados.email;
-                    edicaoIdade.value = dados.idade;
-
-                    dadosPerfil.textContent = `
-                    ID: ${dados.id} 
-                    Nome: ${dados.nome} 
-                    E-mail: ${dados.email} 
-                    Idade: ${dados.idade}
-                    `;
-                    secaoPerfil.style.display = "block";
-
-                    secaoLogin.style.display = "none";
-                    secaoCadastro.style.display = "none";
+                    carregarPerfil(dados)
                 }
             })
             .catch((error) => {
                 console.log(error);
+
+                if (error.message === "Sessão expirada") {
+                    return;
+                }
+
                 dadosPerfil.textContent = "Não foi possível carregar seu perfil. Tente novamente.";
             })
     }
@@ -299,7 +316,7 @@ formCadastro.addEventListener("submit", (event) => {
                 cadastroMensagem.textContent = resultado.dados.Error;
                 return;
             }
-            cadastroMensagem.textContent = "Usuário cadastrado com sucesso!";
+            mensagem.textContent = "Usuário cadastrado com sucesso!";
             formCadastro.reset();
 
             secaoLogin.style.display = "block";
@@ -347,14 +364,20 @@ formEdicao.addEventListener("submit", (event) => {
         .then((resultado) => {
             if (!resultado.ok) {
 
-                if(resultado.status === 401) {
-                    localStorage.removeItem("token");
+                if (resultado.status === 401) {
+                    limparSessao();
+                    mensagem.textContent = "Sua sessão expirou. Faça login novamente.";
+                    return
                 }
                 edicaoMensagem.textContent = resultado.dados.Error;
                 return;
             }
 
             dadosOriginais = { nome: resultado.dados.nome, email: resultado.dados.email, idade: resultado.dados.idade };
+
+            edicaoNome.value = resultado.dados.nome;
+            edicaoEmail.value = resultado.dados.email;
+            edicaoIdade.value = resultado.dados.idade;
 
             dadosPerfil.textContent = `
             Usuário atualizado com sucesso!
