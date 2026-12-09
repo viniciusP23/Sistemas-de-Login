@@ -146,7 +146,7 @@ function carregarPerfil(dados) {
 
     secaoLogin.style.display = "none";
     secaoCadastro.style.display = "none";
-};
+}
 
 function limparSessao() {
     localStorage.removeItem("token");
@@ -155,7 +155,11 @@ function limparSessao() {
     dadosOriginais = {};
     secaoEdicao.style.display = "none";
     secaoLogin.style.display = "block";
-};
+    dadosPerfil.textContent = "";
+    mensagem.textContent = "";
+    edicaoMensagem.textContent = "";
+    formLogin.reset();
+}
 
 // Formulário Login
 formLogin.addEventListener("submit", (event) => {
@@ -204,16 +208,25 @@ formLogin.addEventListener("submit", (event) => {
                     if (!resposta.ok) {
 
                         if (resposta.status === 401) {
-                            localStorage.removeItem("token");
+                            limparSessao();
+                            mensagem.textContent = "Sua sessão expirou. Faça login novamente.";
+                            throw new Error("Sessão expirada");
                         }
                         throw new Error("Erro ao acessar o perfil.");
                     }
 
                     return resposta.json();
                 })
-                .then(carregarPerfil)
+                .then((dados) => {
+                    carregarPerfil(dados);
+                    formLogin.reset();
+                })
                 .catch((error) => {
-                    console.log(error);
+
+                    if (error.message === "Sessão expirada") {
+                        return;
+                    }
+
                     mensagem.textContent = "Não foi possível carregar seu perfil. Tente novamente.";
                 })
         })
