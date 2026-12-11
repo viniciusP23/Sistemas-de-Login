@@ -3,6 +3,7 @@ const formLogin = document.getElementById("formLogin");
 const email = document.getElementById("email");
 const senha = document.getElementById("senha");
 const mensagem = document.getElementById("mensagem");
+const btnLogin = document.getElementById("btnLogin");
 
 const dadosPerfil = document.getElementById("dadosPerfil");
 const btnSair = document.getElementById("btnSair");
@@ -14,6 +15,7 @@ const nomeCadastro = document.getElementById("cadastro-nome");
 const emailCadastro = document.getElementById("cadastro-email");
 const senhaCadastro = document.getElementById("cadastro-senha");
 const cadastroMensagem = document.getElementById("cadastro-mensagem");
+const btnCadastro = document.getElementById("btnCadastro");
 
 // Links para voltar do Cadastro/Login
 const secaoLogin = document.getElementById("secaoLogin");
@@ -30,7 +32,7 @@ const edicaoMensagem = document.getElementById("edicaoMensagem");
 
 const btnEditar = document.getElementById("btnEditar");
 const secaoEdicao = document.getElementById("secaoEdicao");
-
+const btnSalvar = document.getElementById("btnSalvar");
 
 const btnCancelar = document.getElementById("btnCancelar");
 const btnDeletar = document.getElementById("btnDeletar");
@@ -81,8 +83,19 @@ btnDeletar.addEventListener("click", () => {
         return;
     }
 
-    const token = localStorage.getItem("token");
+    if(btnDeletar.disabled) {
+        return;
+    }
 
+    const textoOriginal = btnDeletar.textContent;
+
+    btnDeletar.disabled = true;
+    btnSalvar.disabled = true;
+    
+    btnDeletar.textContent = "Excluindo...";
+
+    const token = localStorage.getItem("token");
+    
     fetch(`http://localhost:3000/usuarios/${usuarioId}`, {
         method: "DELETE",
         headers: {
@@ -126,6 +139,11 @@ btnDeletar.addEventListener("click", () => {
                 dadosPerfil.textContent = "Não foi possível excluir sua conta. Tente novamente.";
             }
         })
+        .finally(() => {
+            btnDeletar.textContent = textoOriginal;
+            btnDeletar.disabled = false;
+            btnSalvar.disabled = false;
+        })
 });
 
 function carregarPerfil(dados) {
@@ -165,11 +183,19 @@ function limparSessao() {
 formLogin.addEventListener("submit", (event) => {
     event.preventDefault();
 
+    if(btnLogin.disabled) {
+        return;
+    }
+
+    const textoOriginal = btnLogin.textContent;
+
+    btnLogin.disabled = true;
+    btnLogin.textContent = "Entrando...";
     mensagem.textContent = "";
 
     const emailDigitado = email.value
     const senhaDigitada = senha.value
-
+    
     fetch("http://localhost:3000/login", {
         method: "POST",
         headers: {
@@ -234,6 +260,10 @@ formLogin.addEventListener("submit", (event) => {
             console.log(error);
             mensagem.textContent = "Não foi possível conectar ao servidor. Tente novamente.";
         })
+        .finally(() => {
+            btnLogin.textContent = textoOriginal;
+            btnLogin.disabled = false;
+        })
 });
 
 btnSair.addEventListener("click", () => {
@@ -296,6 +326,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
 formCadastro.addEventListener("submit", (event) => {
     event.preventDefault();
+
+    if(btnCadastro.disabled) {
+        return;
+    }
+
+    const textoOriginal = btnCadastro.textContent;
+
+    btnCadastro.disabled = true;
+    btnCadastro.textContent = "Cadastrando...";
     cadastroMensagem.textContent = "";
 
     const cadastroNome = nomeCadastro.value;
@@ -339,10 +378,25 @@ formCadastro.addEventListener("submit", (event) => {
             console.log(error);
             cadastroMensagem.textContent = "Não foi possível conectar ao servidor. Tente novamente.";
         })
+        .finally(() => {
+            btnCadastro.textContent = textoOriginal;
+            btnCadastro.disabled = false;
+        })
 });
 
 formEdicao.addEventListener("submit", (event) => {
     event.preventDefault();
+
+    if(btnSalvar.disabled) {
+        return;
+    }
+
+    const textoOriginal = btnSalvar.textContent;
+
+    btnSalvar.disabled = true;
+    btnDeletar.disabled = true;
+
+    btnSalvar.textContent = "Salvando...";
     edicaoMensagem.textContent = "";
 
     const nomeAtualizado = edicaoNome.value;
@@ -356,7 +410,7 @@ formEdicao.addEventListener("submit", (event) => {
     };
 
     const token = localStorage.getItem("token");
-
+    
     fetch(`http://localhost:3000/usuarios/${usuarioId}`, {
         method: "PUT",
         headers: {
@@ -406,5 +460,10 @@ formEdicao.addEventListener("submit", (event) => {
         .catch((error) => {
             console.log(error);
             edicaoMensagem.textContent = "Não foi possível conectar ao servidor. Tente novamente.";
+        })
+        .finally(() => {
+            btnSalvar.textContent = textoOriginal;
+            btnSalvar.disabled = false;
+            btnDeletar.disabled = false;
         })
 });
