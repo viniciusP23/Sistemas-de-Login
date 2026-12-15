@@ -8,6 +8,13 @@ import cors from "cors"
 
 import User from "./models/User.js";
 import conectarBanco from "./db.js";
+import dotenv from "dotenv";
+
+dotenv.config();
+
+if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET não configurado.");
+}
 
 mongoose.set("sanitizeFilter", true);
 
@@ -44,7 +51,7 @@ const limiteConsultas = rateLimit({
 })
 
 // Listar Usuários
-app.get("/usuarios", limiteConsultas, async (req, res) => {
+app.get("/usuarios", autenticarToken, limiteConsultas,  async (req, res) => {
     try {
 
         const pagina = Number(req.query.pagina ?? 1);
@@ -88,13 +95,18 @@ app.get("/usuarios", limiteConsultas, async (req, res) => {
 });
 
 // Listar Usuário pelo ID
-app.get("/usuarios/:id", limiteConsultas, async (req, res) => {
+app.get("/usuarios/:id", autenticarToken, limiteConsultas, async (req, res) => {
     try {
         const id = req.params.id
+        const idUsuarioLogado = req.user.id
 
         // Indetificar IDs inválidos
         if (!mongoose.isValidObjectId(id)) {
             return res.status(400).json({ Error: "ID no formato inválido." });
+        }
+
+        if(idUsuarioLogado.toString() !== id) {
+            return res.status(403).json({Error: "Você não tem permissão para consultar este usuário."});
         }
 
         const buscarId = await User.findById(id).select("-senha");

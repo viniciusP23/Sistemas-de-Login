@@ -3,7 +3,11 @@ import dotenv from "dotenv"
 
 dotenv.config();
 const mongoURI = process.env.MONGO_URI
-console.log(mongoURI ? "MONGO_URI carregada!" : "MONGO_URI não encontrada");
+
+if(!mongoURI) {
+    throw new Error("Erro ao iniciar.");
+}
+console.log("MONGO_URI carregada!");
 
 async function conectarBanco() {
     try {
