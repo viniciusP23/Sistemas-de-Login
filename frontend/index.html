@@ -4,6 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/seguranca.png" />
+    <link rel="apple-touch-icon" href="/img/seguranca.png" />
     <link rel="stylesheet" href="style.css">
     <title>Login | Sistema de Usuários</title>
 </head>
@@ -27,11 +29,43 @@
             </form>
         </section>
 
+        <!-- informações do usuário -->
         <section id="secaoPerfil">
-            <p id="dadosPerfil">Carregando informações...</p>
-            <button id="btnEditar" type="button">Editar perfil</button>
-            <button id="btnSair" type="button">Sair</button>
-            <button id="btnDeletar" type="button">Deletar conta</button>
+
+            <div class="perfil-cabecalho">
+                <div class="perfil-avatar" id="perfilAvatar">VP</div>
+
+                <div>
+                    <h1>Meu Perfil</h1>
+                    <p>Gerencie suas informações pessoais.</p>
+                </div>
+            </div>
+
+            <div class="perfil-informacoes" id="dadosPerfil">
+
+                <div class="perfil-item">
+                    <span>Nome completo</span>
+                    <strong id="perfilNome">Carregando...</strong>
+                </div>
+
+                <div class="perfil-item">
+                    <span>E-mail</span>
+                    <strong id="perfilEmail">Carregando...</strong>
+                </div>
+
+                <div class="perfil-item">
+                    <span>Idade</span>
+                    <strong id="perfilIdade">Carregando...</strong>
+                </div>
+
+            </div>
+
+            <div class="perfil-acoes">
+                <button id="btnEditar" type="button">Editar perfil</button>
+                <button id="btnSair" type="button">Sair</button>
+                <button id="btnDeletar" type="button">Deletar conta</button>
+            </div>
+
         </section>
 
         <!-- formulário de Cadastro -->
@@ -55,6 +89,7 @@
             </form>
         </section>
 
+        <!-- formulário de edição do usuário -->
         <section id="secaoEdicao">
             <form id="formEdicao">
 

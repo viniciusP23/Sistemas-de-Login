@@ -51,42 +51,18 @@ const limiteConsultas = rateLimit({
 })
 
 // Listar Usuários
-app.get("/usuarios", autenticarToken, limiteConsultas,  async (req, res) => {
+app.get("/usuarios", autenticarToken, limiteConsultas, async (req, res) => {
     try {
 
-        const pagina = Number(req.query.pagina ?? 1);
-        const limite = Number(req.query.limite ?? 10);
-
-        if (!Number.isInteger(pagina) || pagina < 1) {
-            return res.status(400).json({ Error: "Página inválida." });
-        }
-
-        if (!Number.isInteger(limite) || limite < 1 || limite > 50) {
-            return res.status(400).json({ Error: "Limite inválido." });
-        }
-
-        const pular = (pagina - 1) * limite;
-        const totalUsuarios = await User.countDocuments();
-        const totalDePaginas = Math.ceil(totalUsuarios / limite);
-
-        if (pagina > totalDePaginas && totalUsuarios > 0) {
-            return res.status(400).json({ Error: "Página não encontrada." });
-        }
-
-        const usuarios = await User.find()
+        const usuarios = await User.findById(req.user.id)
             .select("_id nome email")
-            .sort({ _id: 1 })
-            .skip(pular)
-            .limit(limite)
             .lean();
 
-        res.json({
-            pagina,
-            limite,
-            totalUsuarios,
-            totalDePaginas,
-            usuarios
-        });
+        if (!usuarios) {
+            return res.status(400).json({ Error: "Usuário não encontrado." });
+        }
+
+        res.status(200).json(usuarios);
 
     } catch (error) {
         console.log(error)
@@ -105,8 +81,8 @@ app.get("/usuarios/:id", autenticarToken, limiteConsultas, async (req, res) => {
             return res.status(400).json({ Error: "ID no formato inválido." });
         }
 
-        if(idUsuarioLogado.toString() !== id) {
-            return res.status(403).json({Error: "Você não tem permissão para consultar este usuário."});
+        if (idUsuarioLogado.toString() !== id) {
+            return res.status(403).json({ Error: "Você não tem permissão para consultar este usuário." });
         }
 
         const buscarId = await User.findById(id).select("-senha");
@@ -152,6 +128,7 @@ app.post("/usuarios", limiteCadastro, async (req, res) => {
             return res.status(400).json({ Error: "E-mail inválido" });
         }
 
+        // Validar o cadastro campo senha
         if (!user.senha || typeof user.senha !== "string" || user.senha.trim() === "") {
             return res.status(400).json({ Error: "Senha inválida." });
         }
@@ -168,8 +145,15 @@ app.post("/usuarios", limiteCadastro, async (req, res) => {
         }
 
         const nomeNormalizado = user.nome.trim();
-
         const emailNormalizado = user.email.trim().toLowerCase();
+
+        if (nomeNormalizado.length > 100) {
+            return res.status(400).json({ Error: "O nome ultrapassa o limite de 100 caracteres." });
+        }
+
+        if (emailNormalizado.length > 254) {
+            return res.status(400).json({ Error: "O E-mail ultrapassa o limite de 254 caracteres." });
+        }
 
         // Validação de senha
         const senhaValida = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_])[A-Za-z\d\W_]{8,255}$/.test(user.senha);
@@ -265,6 +249,11 @@ app.put("/usuarios/:id", autenticarToken, async (req, res) => {
             }
 
             dadosPermitidos.nome = dados.nome.trim().replace(/\s+/g, " ");
+
+            if (dadosPermitidos.nome.length > 100) {
+                return res.status(400).json({ Error: "O nome ultrapassa o limite de 254 caracteres." });
+            }
+
         }
 
         if (dados.idade !== undefined) {
@@ -315,7 +304,11 @@ app.put("/usuarios/:id", autenticarToken, async (req, res) => {
                 return res.status(400).json({ Error: "E-mail não pode conter espaços." })
             }
 
-            const emailNormalizado = dados.email.trim().toLowerCase()
+            const emailNormalizado = dados.email.trim().toLowerCase();
+
+            if (emailNormalizado.length > 254) {
+                return res.status(400).json({ Error: "O E-mail ultrapassa o limite de 254 caracteres." })
+            }
 
             // Validação de E-mail
             const emailValido = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(emailNormalizado);
@@ -419,7 +412,7 @@ app.get("/perfil", autenticarToken, limiteConsultas, async (req, res) => {
 
     const usuario = await User.findById(id).select("-senha");
 
-    if(!usuario) {
+    if (!usuario) {
         return res.status(404).json({
             Error: "Usuário não encontrado."
         });
@@ -487,7 +480,9 @@ app.post("/login", limiteLogin, async (req, res) => {
 
 app.use((err, req, res, next) => {
 
-    if (err.status === 413) {
+    if (err.status === 400) {
+        return res.status(400).json({ Error: "Requisição inválida." });
+    } else if (err.status === 413) {
         return res.status(413).json({ Error: "O tamanho da requisição ultrapassou o limite permitido." });
     } else {
         console.error(err)
@@ -500,7 +495,7 @@ async function conectarServer() {
     try {
         await conectarBanco();
         app.listen(3000, () => console.log("Servidor Conectado..."));
-    }catch(error) {
+    } catch (error) {
         console.log(error);
         process.exit(1);
     }

@@ -5,7 +5,9 @@
 }
 
 body {
-    height: 100vh;
+    min-height: 100vh;
+    height: auto;
+    padding: 24px 0;
     background-color: #0f172a;
     color: #f8fafc;
     font-family: Arial, Helvetica, sans-serif;
@@ -87,9 +89,184 @@ input:focus {
     white-space: pre-line
 }
 
+
+/* Perfil do usuário */
+#secaoPerfil {
+    width: 100%;
+    max-width: 500px;
+    padding: 32px;
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 20px;
+}
+
+/* Cabeçalho */
+.perfil-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.perfil-cabecalho h1 {
+    margin-bottom: 6px;
+}
+
+.perfil-cabecalho p {
+    margin-bottom: 0;
+    color: #94a3b8;
+}
+
+/* Avatar */
+.perfil-avatar {
+    width: 68px;
+    height: 68px;
+    min-width: 68px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #fff;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+/* Informações */
+.perfil-informacoes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.perfil-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 12px;
+}
+
+.perfil-item span {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.perfil-item strong {
+    color: #f8fafc;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+/* Botões */
+.perfil-acoes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.perfil-acoes button {
+    font-size: 15px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+#btnEditar {
+    background-color: #4f46e5;
+}
+
+#btnEditar:hover {
+    background-color: #4338ca;
+}
+
+#btnSair {
+    background-color: #334155;
+}
+
+#btnSair:hover {
+    background-color: #475569;
+}
+
+#btnDeletar {
+    background-color: #dc2626;
+}
+
+#btnDeletar:hover {
+    background-color: #b91c1c;
+}
+
+/* Tela de edição */
+#secaoEdicao {
+    width: 100%;
+    max-width: 500px;
+    padding: 32px;
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 20px;
+}
+
+/* Formulário de edição */
+#formEdicao {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#formEdicao input {
+    background-color: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    padding: 14px;
+}
+
+#formEdicao input:focus {
+    box-shadow: 0 0 0 2px #4f46e5;
+}
+
+#formEdicao label {
+    color: #cbd5e1;
+}
+
+#formEdicao button {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* Botão salvar */
+#btnSalvar {
+    background-color: #4f46e5;
+}
+
+#btnSalvar:hover {
+    background-color: #4338ca;
+}
+
+/* Botão cancelar */
+#btnCancelar {
+    background-color: #334155;
+}
+
+#btnCancelar:hover {
+    background-color: #475569;
+}
+
 @media (max-width: 480px) {
     section {
         width: 90%;
         padding: 20px;
+    }
+
+    .perfil-cabecalho {
+        gap: 12px;
+    }
+
+    .perfil-avatar {
+        width: 58px;
+        height: 58px;
+        min-width: 58px;
+        font-size: 20px;
     }
 }

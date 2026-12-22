@@ -8,6 +8,10 @@ const btnLogin = document.getElementById("btnLogin");
 const dadosPerfil = document.getElementById("dadosPerfil");
 const btnSair = document.getElementById("btnSair");
 const secaoPerfil = document.getElementById("secaoPerfil");
+const perfilNome = document.getElementById("perfilNome");
+const perfilEmail = document.getElementById("perfilEmail");
+const perfilIdade = document.getElementById("perfilIdade");
+const perfilAvatar = document.getElementById("perfilAvatar");
 
 // Formulário de Cadastro
 const formCadastro = document.getElementById("formCadastro");
@@ -36,6 +40,8 @@ const btnSalvar = document.getElementById("btnSalvar");
 
 const btnCancelar = document.getElementById("btnCancelar");
 const btnDeletar = document.getElementById("btnDeletar");
+
+
 
 let usuarioId = null;
 let dadosOriginais = {};
@@ -74,6 +80,22 @@ btnCancelar.addEventListener("click", () => {
     secaoPerfil.style.display = "block";
     edicaoMensagem.textContent = "";
 });
+
+function exibirDadosPerfil(dados) {
+    perfilNome.textContent = dados.nome;
+    perfilEmail.textContent = dados.email;
+    perfilIdade.textContent = dados.idade ?? "Não informado";
+
+    const iniciais = dados.nome
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(nome => nome[0])
+        .join("")
+        .toUpperCase();
+
+    perfilAvatar.textContent = iniciais;
+}
 
 // Deletar conta do Usuário
 btnDeletar.addEventListener("click", () => {
@@ -154,12 +176,7 @@ function carregarPerfil(dados) {
     edicaoEmail.value = dados.email;
     edicaoIdade.value = dados.idade;
 
-    dadosPerfil.textContent = `
-        ID: ${dados.id} 
-        Nome: ${dados.nome} 
-        E-mail: ${dados.email} 
-        Idade: ${dados.idade}
-    `;
+    exibirDadosPerfil(dados);
     secaoPerfil.style.display = "block";
 
     secaoLogin.style.display = "none";
@@ -446,13 +463,11 @@ formEdicao.addEventListener("submit", (event) => {
             edicaoEmail.value = resultado.dados.email;
             edicaoIdade.value = resultado.dados.idade;
 
-            dadosPerfil.textContent = `
-            Usuário atualizado com sucesso!
-            ID: ${resultado.dados._id} 
-            Nome:${resultado.dados.nome} 
-            E-mail:${resultado.dados.email} 
-            Idade:${resultado.dados.idade}
-            `;
+            exibirDadosPerfil({
+                nome: resultado.dados.nome,
+                email: resultado.dados.email,
+                idade: resultado.dados.idade
+            });
 
             secaoEdicao.style.display = "none";
             secaoPerfil.style.display = "block";
